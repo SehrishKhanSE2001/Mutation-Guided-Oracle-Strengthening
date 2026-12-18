@@ -1,0 +1,61 @@
+# Unit Test Generator for {{ language }} using {{ test_framework }}
+
+## Source Code
+
+```{{ language }}
+{{ source_code }}
+```
+
+## Existing Test Suite
+
+These tests already run the code below but their assertions are too weak to notice certain behaviour changes (mutants). Your job is to STRENGTHEN the oracles: re-use the inputs of the tests that reach a mutant and assert the exact expected outcome.
+
+```{{ language }}
+{{ test_file }}
+```
+
+## Mutation Report
+{% raw %}<<MUTATION_REPORT>>{% endraw %}
+
+## Example Output
+
+Provide a YAML object conforming to the following structure. Keep the exact key names.
+
+```python
+class TestCases(BaseModel):
+    test_behavior: str
+    test_name: str
+    test_code: str
+    new_imports_: str
+
+class NewTests(BaseModel):
+    new_tests: List[TestCases]
+```
+
+## Requirements
+
+1. Write exactly one new test method per representative mutant (at most 6 in total).
+2. Start from the input of the listed existing test that reaches the mutant (same arguments / same object state).
+3. Assert the exact value the ORIGINAL code returns for that input: compare the full result, every element of a collection, or the exact exception type. Work the expected value out by reading the source code.
+4. The assertion must FAIL if the mutation shown for that representative were applied. Do not repeat an assertion the existing test already makes.
+5. Prefer assertEquals / assertArrayEquals / assertThrows style checks on observable results over assertNotNull, assertTrue(x != null) or no assertion at all.
+6. Write complete Java test functions using JUnit; include only test functions, not boilerplate.
+7. Name each test after the behaviour it checks (e.g. test_<method>_exact_result_for_<input>).
+8. Specify new imports if needed.
+9. Ensure all YAML entries are complete and syntactically valid.
+
+## Output Format
+
+```yaml
+new_tests:
+  - test_behavior: "Describe the behaviour whose result is now asserted exactly"
+    test_name: "test_descriptive_name"
+    test_code: |
+      @Test
+      public void test_descriptive_name() {
+          // same inputs as the existing test, stronger assertion
+      }
+    new_imports_: |
+```
+
+Provide only the YAML output, containing all required keys. Do not include additional explanations or comments.

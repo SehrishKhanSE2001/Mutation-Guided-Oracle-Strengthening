@@ -1,0 +1,73 @@
+# Unit Test Generator for {{ language }} using {{ test_framework }}
+
+## Source Code
+
+```{{ language }}
+{{ source_code }}
+```
+
+## Existing Test Suite
+
+The following tests already exist. Do not duplicate their inputs, scenarios, or assertions. Identify behaviors that are not adequately verified by these tests.
+
+```{{ language }}
+{{ test_file }}
+```
+
+## Surviving Mutants
+
+The following mutants survived the execution of the existing test suite:
+
+<<MUTATION_REPORT>>
+
+The mutants above are grouped into clusters, and only one representative per cluster is shown. Write tests that kill the representative of every cluster, and make each test check the behavior of the mutated line so it also kills the other mutants in that cluster.
+## Example Output
+
+
+Provide a YAML object conforming to the following structure. Keep the exact key names.
+
+```python
+class TestCases(BaseModel):
+    test_behavior: str
+    test_name: str
+    test_code: str
+    new_imports_: str
+
+class NewTests(BaseModel):
+    new_tests: List[TestCases]
+```
+
+## Requirements
+
+1. Generate additional test cases relevant to the source code and surviving mutants.
+2. Assert one concept per test case.
+3. Write complete Java test functions using JUnit.
+4. Focus on one behavior or outcome per test.
+5. Include only test functions, not boilerplate code.
+6. Specify new imports if needed.
+7. Use appropriate JUnit test annotations.
+8. Verify that expected outputs are correct.
+9. Include all necessary imports.
+10. Generate at most 4 additional test cases.
+11. Every test must contain meaningful assertions that verify expected outputs.
+12. Prioritize killing surviving mutants in the mutation report.
+13. Do not generate unrelated scenarios.
+14. Do not duplicate existing test inputs or assertions.
+15. Ensure all YAML entries are complete and syntactically valid.
+16. Use meaningful, domain-specific test descriptions and names. Never use unrelated examples such as user login.
+
+## Output Format
+
+```yaml
+new_tests:
+  - test_behavior: "Describe the actual behavior being tested"
+    test_name: "test_descriptive_name"
+    test_code: |
+      @Test
+      public void test_descriptive_name() {
+          // Test implementation
+      }
+    new_imports_: |
+```
+
+Provide only the YAML output, containing all required keys. Do not include additional explanations or comments.

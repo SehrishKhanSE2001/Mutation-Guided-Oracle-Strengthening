@@ -1,0 +1,93 @@
+# Unit Test Generator for {{ language }} using {{ test_framework }}
+
+## Source Code
+
+```{{ language }}
+{{ source_code }}
+```
+
+## Existing Test Suite
+
+The existing tests execute the source code, but some assertions may be too weak to detect surviving mutants.
+
+Your task is to strengthen test oracles by generating new Java tests that distinguish the original program from the representative mutants in the Mutation Report.
+
+```{{ language }}
+{{ test_file }}
+```
+
+## Mandatory Instructions
+
+1. Inspect the complete existing test suite. Never reuse an existing test method name or generate a duplicate test.
+2. Work through each representative mutant individually. Understand its exact mutated expression and how its behaviour differs from the original.
+3. Generate ONE strong test for each killable representative mutant.
+4. Select a small input that actually reaches the mutated expression and makes the original and mutated programs produce different observable results.
+5. Manually trace the ORIGINAL source code to calculate the exact expected result. Never guess expected values.
+6. In `differs_when`, state the input, original result, and mutated result.
+7. Prefer exact assertions such as `assertEquals(expected, actual)`. Avoid weak assertions such as `assertNotNull` or checks that only confirm execution.
+8. If existing tests already kill a mutant, do not generate a redundant test. If their assertions are weak, generate a test with a stronger oracle.
+9. Where possible, choose an input that also kills other mutants in the same cluster.
+10. Consider boundary conditions, loop iterations, conditional outcomes, arithmetic changes, and early returns. Ensure the mutated expression is actually evaluated.
+11. Never modify production code.
+12. Do not classify a mutant as equivalent just because it is difficult to kill. Only report it as equivalent when no valid input can distinguish it from the original.
+13. If a mutant cannot be confidently distinguished, do not invent a test or claim equivalence.
+
+## Mutation Report
+
+{% raw %}<<MUTATION_REPORT>>{% endraw %}
+
+## Output Requirements
+
+Return valid YAML with exactly these keys:
+
+```python
+class TestCases(BaseModel):
+    target_mutant_line: int
+    differs_when: str
+    test_behavior: str
+    test_name: str
+    test_code: str
+    new_imports_: str
+
+class EquivalentClaim(BaseModel):
+    line: int
+    reason: str
+
+class NewTests(BaseModel):
+    new_tests: List[TestCases]
+    equivalent_mutants: List[EquivalentClaim]
+```
+
+Each test must contain:
+- `target_mutant_line`: Representative mutant's source line.
+- `differs_when`: Input and the different original/mutated results.
+- `test_behavior`: Behaviour being verified.
+- `test_name`: Unique Java test method name.
+- `test_code`: Complete JUnit test function with exact assertions.
+- `new_imports_`: Required imports, or an empty string.
+
+## Output Format
+
+```yaml
+new_tests:
+  - target_mutant_line: 52
+    differs_when: "For input X, original returns A while mutant returns B."
+    test_behavior: "Verifies the behaviour affected by the mutant."
+    test_name: "test_descriptive_name"
+    test_code: |
+      @Test
+      public void test_descriptive_name() {
+          // Input and exact assertion
+      }
+    new_imports_: |
+equivalent_mutants: []
+```
+
+If no useful tests can be generated, return:
+
+```yaml
+new_tests: []
+equivalent_mutants: []
+```
+
+Return only YAML. Do not include explanations or Markdown fences.

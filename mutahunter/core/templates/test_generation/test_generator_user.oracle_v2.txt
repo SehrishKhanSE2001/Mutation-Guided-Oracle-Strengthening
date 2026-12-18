@@ -1,0 +1,141 @@
+# Unit Test Generator for {{ language }} using {{ test_framework }}
+
+## Source Code
+
+```{{ language }}
+{{ source_code }}
+```
+
+## Existing Test Suite
+
+These tests already run the code below but their assertions are too weak to notice certain behaviour changes (mutants). Your job is to STRENGTHEN the oracles: re-use the inputs of the tests that reach a mutant and assert the exact expected outcome.
+
+```{{ language }}
+{{ test_file }}
+```
+## Duplicate Prevention — Mandatory
+
+Before generating any test, inspect the complete Existing Test Suite above.
+
+1. Identify all existing Java test method names.
+2. NEVER generate a method whose name already exists in the Existing Test Suite.
+3. Do not copy an existing test method, even if you change its method name.
+4. Reusing an existing input is allowed ONLY when the new test checks a genuinely different expected behaviour or strengthens an assertion relevant to the representative mutant.
+5. Prefer a new input that distinguishes the original program from the selected mutant.
+6. Every generated test_name must be unique and must not match any existing method name.
+7. Generate only genuinely new tests that target the supplied representative mutants.
+8. If no useful new test can be designed, return an empty new_tests list rather than repeating an existing test.
+9. Before returning the YAML, compare every generated test_name against all existing test method names and remove any duplicates.
+
+## Mandatory Mutant-Killing Test Generation
+
+1. Carefully inspect the original source code and the supplied representative mutant.
+
+2. Understand the exact behavioural difference between the original and mutated programs.
+
+3. Before generating a test, mentally evaluate the proposed input against BOTH versions:
+   - Original program
+   - Mutated program
+
+4. Generate a test only if the expected outputs differ between the original and mutated programs.
+
+5. Do not rely only on the source line number. Pay attention to the exact mutated operator or expression.
+
+6. For mutations involving index-based conditions, consider multiple list elements and different indices. Do not automatically use a single-element list.
+
+7. For the current method involving even indices and odd values, consider inputs containing at least three elements so that indices 0, 1 and 2 are exercised.
+
+8. Every generated test must have an assertion that detects the behavioural difference.
+
+9. Generate ONE strong test for each killable representative mutant. Do not generate multiple copies of the same test with different method names.
+
+10. Inspect the complete existing test suite and avoid duplicate method names, inputs, and assertions unless the new test checks genuinely different behaviour.
+
+11. Before returning a test, verify that:
+    - It passes on the original program.
+    - It fails on the corresponding mutated program.
+    - It is not redundant with an existing test.
+
+12. If no distinguishing test can be constructed, return an empty new_tests list rather than generating a weak or redundant test.
+
+## Mutation Report
+{% raw %}<<MUTATION_REPORT>>{% endraw %}
+
+## Example Output
+
+Provide a YAML object conforming to the following structure. Keep the exact key names.
+
+```python
+class TestCases(BaseModel):
+    target_mutant_line: int
+    differs_when: str
+    test_behavior: str
+    test_name: str
+    test_code: str
+    new_imports_: str
+
+class EquivalentClaim(BaseModel):
+    line: int
+    reason: str
+
+class NewTests(BaseModel):
+    new_tests: List[TestCases]
+    equivalent_mutants: List[EquivalentClaim]
+```
+
+## Requirements
+
+1. Work through the representative mutants one at a time. For each, first decide on ONE concrete input where the ORIGINAL code and the MUTATED code return different results (use the "how to kill" hint). Work out both results by tracing the source code.
+2. Write one new test per killable representative mutant (at most 6 in total). Use that input and assert the exact value the ORIGINAL code returns: compare the full result, every element of a collection, or the exact exception type.
+3. Fill `differs_when` with one sentence: the input, what the original returns, and what the mutant would return.
+4. Choose SMALL inputs whose result you can verify by hand (for example 15 or 12 instead of 3551, short strings, lists of 3 to 5 numbers). Never assert a value you have not worked out step by step: a wrong expected value makes the test fail on the ORIGINAL code and it is thrown away. Reuse the input of an existing test only if it is already small and the new test checks a genuinely different behaviour or strengthens the oracle for the selected mutant.
+5. Do not repeat an assertion the existing tests already make. Avoid assertNotNull, assertTrue(x != null) and tests without assertions.
+6. EQUIVALENT MUTANTS: if, after checking the edge cases (equal values, empty input, zero, the first and last element), you are sure NO input can make the original and the mutant differ, do not write a test for it. List it under `equivalent_mutants` with a one-sentence reason. Do not claim this just because a mutant is hard.
+7. Write complete Java test functions using JUnit; include only test functions, not boilerplate. Name each test after the behaviour it checks.
+8. Specify new imports if needed.
+9. Ensure all YAML entries are complete and syntactically valid. Use `equivalent_mutants: []` when there are none. Fill in EVERY key of each test (target_mutant_line, differs_when, test_behavior, test_name, test_code, new_imports_), not only test_code.
+
+## Mandatory Expected-Value Verification
+
+For every generated test, calculate the expected output by manually tracing the ORIGINAL source code.
+
+1. Never guess or estimate an expected value.
+2. For loops, trace every iteration separately.
+3. Track the values of all relevant variables after each iteration.
+4. For conditional statements, explicitly determine whether each condition is true or false.
+5. Calculate the final return value from the original program.
+6. Do not use the mutated program's output as the expected value.
+7. Before returning a test, verify that its expected value matches the original program's actual result.
+8. If you cannot confidently calculate the expected value, do not generate that test.
+
+Example:
+For input [1, 3, 5], the original method sums odd values at even indices:
+- Index 0: value 1, included. Sum = 1.
+- Index 1: value 3, excluded. Sum = 1.
+- Index 2: value 5, included. Sum = 6.
+
+Therefore, the assertion MUST be:
+assertEquals(6, result);
+
+An assertion of 9 is incorrect and must never be returned. 
+
+## Output Format
+
+```yaml
+new_tests:
+  - target_mutant_line: 52
+    differs_when: "input X: original returns A, mutant returns B"
+    test_behavior: "Describe the behaviour whose result is now asserted exactly"
+    test_name: "test_descriptive_name"
+    test_code: |
+      @Test
+      public void test_descriptive_name() {
+          // chosen input, exact assertion
+      }
+    new_imports_: |
+equivalent_mutants:
+  - line: 60
+    reason: "why no input can distinguish the mutant from the original"
+```
+
+Provide only the YAML output, containing all required keys. Do not include additional explanations or comments.

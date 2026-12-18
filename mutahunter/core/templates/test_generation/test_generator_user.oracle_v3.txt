@@ -1,0 +1,59 @@
+# Unit Test Generator for {{ language }} using {{ test_framework }}
+
+## Source Code
+
+```{{ language }}
+{{ source_code }}
+```
+
+## Existing Test Suite
+
+These tests run the code but their assertions are too weak to notice some behaviour changes (mutants). They are context only. Do not reuse their inputs unless they are already small.
+
+```{{ language }}
+{{ test_file }}
+```
+
+## Mutation Report
+{% raw %}<<MUTATION_REPORT>>{% endraw %}
+
+## Example Output
+
+Provide a YAML object conforming to the following structure. Keep the exact key names.
+
+```python
+class TestCases(BaseModel):
+    test_behavior: str
+    test_name: str
+    test_code: str
+    new_imports_: str
+
+class NewTests(BaseModel):
+    new_tests: List[TestCases]
+```
+
+## Requirements
+
+1. Write NEW tests that only call the public methods of the class under test. Never use variables that exist only inside the source code (for example loop variables).
+2. Choose your own SMALL inputs (for example 1, 2, 5, 12, a list of 3 to 5 numbers, a short string) whose exact result you can work out by hand.
+3. If the comments in the source code contain examples with expected results, use those inputs and outputs first: they are verified.
+4. Assert the exact result with assertEquals (the full result, every element of a collection, or the exact exception). Do not use assertTrue/assertFalse on isEmpty() unless you are sure.
+5. One test may kill several mutants. Write the fewest tests that cover the cluster representatives (at most 6).
+6. Write complete Java test functions using JUnit; include only test functions, not boilerplate. Name each test after the behaviour it checks.
+7. Specify new imports if needed. Ensure all YAML entries are complete and valid.
+
+## Output Format
+
+```yaml
+new_tests:
+  - test_behavior: "Describe the behaviour whose result is asserted exactly"
+    test_name: "test_descriptive_name"
+    test_code: |
+      @Test
+      public void test_descriptive_name() {
+          // small input, exact assertion
+      }
+    new_imports_: |
+```
+
+Provide only the YAML output, containing all required keys. Do not include additional explanations or comments.

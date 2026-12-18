@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Generated results and backups
+/results/
+/results_*/
+/backup/
+/*.zip
+
+# Logs
+*.log
+
+# Java and Maven
+**/target/
+*.class
+
+# EvoSuite generated files
+**/.evosuite/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+isolated_tests_*/
+.bak
+*.modified_backup
+
+**/backup/
+**/src_withoutcomments/
+**/evosuite-tests/
+**/evosuite-report/
+*.bak
+*.orig
+*.before_*
+*.iml
+*.modified_backup
+
+# Benchmark data and local dependencies
+HumanEval-Java_fromscratch/HumanEval_java_v1.jsonl
+HumanEval-Java_fromscratch/src/
+HumanEval-Java_fromscratch/id_*.java
+index_humaneval_java.csv
+lib/*.jar
